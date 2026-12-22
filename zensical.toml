@@ -3,6 +3,8 @@ site_name = "terraform-aws-security-baseline"
 site_description = "Opinionated AWS security baseline for OpenTofu — account hardening, audit logging, AWS Config, threat detection, alerts, and an MFA-required operator role."
 site_author = "Matt Cockayne"
 site_url = "https://aws-security-baseline.iac.phpboyscout.uk"
+repo_url = "https://gitlab.com/phpboyscout/iac/terraform-aws-security-baseline"
+repo_name = "phpboyscout/iac/terraform-aws-security-baseline"
 copyright = """
 Copyright &copy; 2026 Matt Cockayne
 """
