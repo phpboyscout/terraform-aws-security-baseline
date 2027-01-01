@@ -114,13 +114,17 @@ A rule disabled by hand shows as a change in the next `tofu plan`.
 
 ## Adding more alert sources
 
-Point your own EventBridge rules at the `topic_arn` output. The topic and its key
-already accept EventBridge from this account.
+Point your own EventBridge rules or CloudWatch alarms at the `topic_arn` output:
 
-**CloudWatch alarms don't arrive yet.** Neither the topic nor its key lets
-CloudWatch publish, so an alarm with this topic in `alarm_actions` changes state
-and no email is sent
-([#9](https://gitlab.com/phpboyscout/iac/terraform-aws-security-baseline/-/issues/9)).
+```hcl
+resource "aws_cloudwatch_metric_alarm" "billing" {
+  # ...
+  alarm_actions = [module.alerts.topic_arn]
+}
+```
+
+The topic and its key accept both from this account, so you need no other
+permissions. Any other AWS service needs adding to both policies first.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
@@ -180,6 +184,6 @@ and no email is sent
 | <a name="output_kms_alias_name"></a> [kms\_alias\_name](#output\_kms\_alias\_name) | Full alias of the SNS-encryption CMK (with `alias/` prefix). |
 | <a name="output_kms_key_arn"></a> [kms\_key\_arn](#output\_kms\_key\_arn) | ARN of the customer-managed CMK encrypting messages on the alerts topic. |
 | <a name="output_subscription_pending_confirmation"></a> [subscription\_pending\_confirmation](#output\_subscription\_pending\_confirmation) | Reminder that the email subscription requires manual confirmation by the recipient on first apply. Always true at apply time; AWS confirms out-of-band. |
-| <a name="output_topic_arn"></a> [topic\_arn](#output\_topic\_arn) | ARN of the security alerts SNS topic. Your own EventBridge rules can target it; CloudWatch alarms cannot publish to it yet (see the alerts README). |
+| <a name="output_topic_arn"></a> [topic\_arn](#output\_topic\_arn) | ARN of the security alerts SNS topic. Your own EventBridge rules and CloudWatch alarms can target it. |
 | <a name="output_topic_name"></a> [topic\_name](#output\_topic\_name) | Name of the alerts topic. |
 <!-- END_TF_DOCS -->

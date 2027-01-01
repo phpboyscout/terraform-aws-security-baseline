@@ -1,5 +1,5 @@
 output "topic_arn" {
-  description = "ARN of the security alerts SNS topic. Your own EventBridge rules can target it; CloudWatch alarms cannot publish to it yet (see the alerts README)."
+  description = "ARN of the security alerts SNS topic. Your own EventBridge rules and CloudWatch alarms can target it."
   value       = aws_sns_topic.this.arn
 }
 

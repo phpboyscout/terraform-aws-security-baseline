@@ -29,7 +29,7 @@ output "access_analyzer_arn" {
 }
 
 output "alerts_topic_arn" {
-  description = "ARN of the security alerts SNS topic. Your own EventBridge rules can target it; CloudWatch alarms cannot publish to it yet (see the alerts README)."
+  description = "ARN of the security alerts SNS topic. Your own EventBridge rules and CloudWatch alarms can target it."
   value       = module.security_baseline.alerts_topic_arn
 }
 

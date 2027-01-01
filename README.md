@@ -187,7 +187,7 @@ No resources.
 | <a name="output_access_analyzer_arn"></a> [access\_analyzer\_arn](#output\_access\_analyzer\_arn) | ARN of the IAM Access Analyzer. Null when threat-detection is disabled or analyzer is opted out. |
 | <a name="output_account_alias"></a> [account\_alias](#output\_account\_alias) | IAM account alias managed by the account-hardening sub-module. Null when account-hardening is disabled or `manage_account_alias = false`. |
 | <a name="output_alerts_kms_key_arn"></a> [alerts\_kms\_key\_arn](#output\_alerts\_kms\_key\_arn) | ARN of the customer-managed CMK encrypting messages on the alerts topic. |
-| <a name="output_alerts_topic_arn"></a> [alerts\_topic\_arn](#output\_alerts\_topic\_arn) | ARN of the security alerts SNS topic. Your own EventBridge rules can target it; CloudWatch alarms cannot publish to it yet (see the alerts README). |
+| <a name="output_alerts_topic_arn"></a> [alerts\_topic\_arn](#output\_alerts\_topic\_arn) | ARN of the security alerts SNS topic. Your own EventBridge rules and CloudWatch alarms can target it. |
 | <a name="output_audit_log_bucket_arn"></a> [audit\_log\_bucket\_arn](#output\_audit\_log\_bucket\_arn) | ARN of the audit log bucket. |
 | <a name="output_audit_log_bucket_id"></a> [audit\_log\_bucket\_id](#output\_audit\_log\_bucket\_id) | Name of the S3 bucket holding CloudTrail logs. |
 | <a name="output_audit_log_kms_key_arn"></a> [audit\_log\_kms\_key\_arn](#output\_audit\_log\_kms\_key\_arn) | ARN of the customer-managed CMK encrypting CloudTrail logs at rest. |

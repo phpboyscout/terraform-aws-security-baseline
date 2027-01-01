@@ -57,6 +57,26 @@ data "aws_iam_policy_document" "sns_kms" {
       values   = [var.account_id]
     }
   }
+
+  # CloudWatch publishes alarms as itself, so it needs the key as well as the topic.
+  statement {
+    sid    = "AllowCloudWatchPublishViaTopic"
+    effect = "Allow"
+    principals {
+      type        = "Service"
+      identifiers = ["cloudwatch.amazonaws.com"]
+    }
+    actions = [
+      "kms:GenerateDataKey*",
+      "kms:Decrypt",
+    ]
+    resources = ["*"]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [var.account_id]
+    }
+  }
 }
 
 # ---------- SNS topic + email subscription ----------------------------
@@ -116,6 +136,22 @@ data "aws_iam_policy_document" "topic" {
     principals {
       type        = "Service"
       identifiers = ["events.amazonaws.com"]
+    }
+    actions   = ["sns:Publish"]
+    resources = [aws_sns_topic.this.arn]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [var.account_id]
+    }
+  }
+
+  statement {
+    sid    = "AllowCloudWatchPublish"
+    effect = "Allow"
+    principals {
+      type        = "Service"
+      identifiers = ["cloudwatch.amazonaws.com"]
     }
     actions   = ["sns:Publish"]
     resources = [aws_sns_topic.this.arn]
