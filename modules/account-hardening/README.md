@@ -27,22 +27,15 @@ prerequisite.
 ```hcl
 module "account_hardening" {
   source  = "gitlab.com/phpboyscout/security-baseline/aws//modules/account-hardening"
-  version = "0.2.0"
+  version = "~> 0.4.0" # pre-1.0, a minor release may break: take patches only
 
   account_id = "111122223333"
 
   tags = {
-    Project    = "phpboyscout"
+    Project    = "example"
     ManagedBy  = "opentofu"
     Repository = "example-org/example-repo"
   }
-
-  # Take over the IAM account alias (existing value must match).
-  # If an alias already exists in the account, your *root* module
-  # also needs an `import` block — see "Account alias adoption"
-  # below. Without it, the first apply fails with EntityAlreadyExists.
-  manage_account_alias = true
-  account_alias        = "phpboyscout"
 }
 ```
 
@@ -89,15 +82,15 @@ module:
 ```hcl
 import {
   to = module.account_hardening.aws_iam_account_alias.this[0]
-  id = "phpboyscout"
+  id = "your-alias"
 }
 
 module "account_hardening" {
   source  = "gitlab.com/phpboyscout/security-baseline/aws//modules/account-hardening"
-  version = "0.2.0"
+  version = "~> 0.4.0" # pre-1.0, a minor release may break: take patches only
   # ...
   manage_account_alias = true
-  account_alias        = "phpboyscout"
+  account_alias        = "your-alias"
 }
 ```
 
@@ -107,7 +100,7 @@ If you're calling the **root** `terraform-aws-security-baseline` module
 ```hcl
 import {
   to = module.security_baseline.module.account_hardening[0].aws_iam_account_alias.this[0]
-  id = "phpboyscout"
+  id = "your-alias"
 }
 ```
 
@@ -120,10 +113,12 @@ aws iam create-account-alias --account-alias <alias>
 After the first successful apply, the import is satisfied and can be
 left in place (idempotent) or removed.
 
-To stop managing the alias, set `manage_account_alias = false` — the
-next apply removes the resource from state but does **not** delete the
-alias from AWS (the resource has no destroy semantics that would; the
-alias persists).
+Setting `manage_account_alias = false` **deletes the alias from AWS**. To stop
+managing it and keep it, take it out of the state first, then change the setting:
+
+```sh
+tofu state rm 'module.account_hardening.aws_iam_account_alias.this[0]'
+```
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

@@ -73,7 +73,7 @@ resource "aws_sns_topic_subscription" "email" {
   endpoint  = var.alerts_email
 
   # AWS sends a confirmation email; the subscription stays
-  # PendingConfirmation until clicked. tofu plan won't detect the
+  # PendingConfirmation until confirmed (see the README). tofu plan won't detect the
   # eventual confirmation; that's expected.
 }
 

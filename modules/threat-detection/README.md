@@ -24,12 +24,12 @@ the sub-module can be used à la carte.
 ```hcl
 module "threat_detection" {
   source  = "gitlab.com/phpboyscout/security-baseline/aws//modules/threat-detection"
-  version = "0.2.0"
+  version = "~> 0.4.0" # pre-1.0, a minor release may break: take patches only
 
   region = "eu-west-2"
 
   tags = {
-    Project    = "phpboyscout"
+    Project    = "example"
     ManagedBy  = "opentofu"
     Repository = "example-org/example-repo"
   }
@@ -66,8 +66,9 @@ than requiring multiple module deployments.
   volume, and DNS query volume. For an empty account, $0.50–$2/month
   is typical; for a busy production account, much more.
 - **Security Hub** — first 10,000 finding-ingestion events per month
-  per region are free; beyond that, $0.0003/event. Standards-control
-  evaluations are free.
+  per region are free. Each control check is charged, at $0.0010 for the
+  first 100,000 a month, so more standards cost more. See
+  [AWS's prices](https://aws.amazon.com/security-hub/cspm/pricing/).
 - **Access Analyzer** — free for the basic external-access analyzer
   type used here. Unused-Access Analyzer (paid tier) is out of scope
   for v0.1.

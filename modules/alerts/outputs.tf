@@ -1,5 +1,5 @@
 output "topic_arn" {
-  description = "ARN of the security alerts SNS topic. Downstream stacks fan their own alarms into this topic by attaching their CloudWatch alarms / EventBridge targets to it."
+  description = "ARN of the security alerts SNS topic. Your own EventBridge rules can target it; CloudWatch alarms cannot publish to it yet (see the alerts README)."
   value       = aws_sns_topic.this.arn
 }
 
@@ -20,5 +20,5 @@ output "kms_alias_name" {
 
 output "subscription_pending_confirmation" {
   description = "Reminder that the email subscription requires manual confirmation by the recipient on first apply. Always true at apply time; AWS confirms out-of-band."
-  value       = "Check ${var.alerts_email} for the AWS confirmation email and click the link. The subscription will not deliver until confirmed."
+  value       = "Check ${var.alerts_email} for the AWS confirmation email. Confirm it with the AWS CLI, as the alerts README shows, not with the link. The subscription will not deliver until confirmed."
 }

@@ -17,7 +17,7 @@ Six sub-modules behind a thin root:
    Optional IAM account alias adoption (off by default).
 2. **`audit-logging`**: multi-region CloudTrail with log-file
    validation; KMS-encrypted log bucket with `prevent_destroy`,
-   TLS-only / SSE-KMS-only bucket policy.
+   TLS-only bucket policy.
 3. **`aws-config`**: Config recorder + delivery channel + history
    bucket. Records every supported resource type by default.
 4. **`threat-detection`**: GuardDuty detector (primary region in
@@ -43,28 +43,59 @@ Multi-account Organizations setup, IAM Identity Center / SSO, WAF,
 Inspector v2, Macie and Detective are out too. The master spec has the full
 out-of-scope list and rationale.
 
+## Before you start
+
+Try it in an account you can afford to break. Applying it changes the whole
+account, not just what it creates:
+
+- **Public S3 buckets stop being public**, and the account's password policy is
+  replaced.
+- **AWS allows one Config recorder and one GuardDuty detector per Region.** If the
+  account already has either, or has Security Hub switched on, the apply fails.
+  Import it, or turn off that part with its `enable_*` input.
+- **You pay from then on** for Config, GuardDuty, Security Hub and four KMS keys.
+- **A plain `tofu destroy` is refused**, because the log and Config buckets are
+  protected. Set `enable_audit_logging` and `enable_aws_config` to `false` for a
+  trial you want to undo.
+
+`InfraAdmin` is for IAM users with an MFA device. If people sign in through IAM
+Identity Center, they can't assume it: set `enable_operator_role = false`.
+
 ## Quick start
 
 ```hcl
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.70"
+    }
+  }
+}
+
+provider "aws" {
+  region              = "eu-west-2"
+  allowed_account_ids = ["111122223333"] # refuses to touch any other account
+}
+
 module "security_baseline" {
   source  = "gitlab.com/phpboyscout/security-baseline/aws"
-  version = "0.2.2"
+  version = "~> 0.4.0" # pre-1.0, a minor release may break: take patches only
 
   account_id   = "111122223333"
   region       = "eu-west-2"
-  project_name = "phpboyscout"
+  project_name = "example"
   alerts_email = "alerts@example.com"
 
-  # Default settings: all six sub-modules enabled, primary-region-only
-  # restriction on the operator role, 730-day audit log retention.
-
   tags = {
-    Project    = "phpboyscout"
-    ManagedBy  = "opentofu"
-    Repository = "example-org/example-repo"
+    ManagedBy = "opentofu"
   }
 }
 ```
+
+No alert arrives until you confirm the email subscription. Do it from the command
+line, not with the link in the email:
+[how to confirm it](modules/alerts/README.md#confirm-the-subscription).
 
 See [`examples/minimal/`](./examples/minimal/) for a complete, runnable
 caller.
@@ -130,7 +161,7 @@ No resources.
 | <a name="input_account_id"></a> [account\_id](#input\_account\_id) | AWS account ID this module operates against. Threaded through every sub-module that needs it for principal scoping. | `string` | n/a | yes |
 | <a name="input_alerts_email"></a> [alerts\_email](#input\_alerts\_email) | Email address subscribed to the alerts SNS topic. Required even when `enable_alerts = false` to keep the signature stable; ignored in that case. AWS will send a confirmation email on first apply. | `string` | n/a | yes |
 | <a name="input_allowed_regions"></a> [allowed\_regions](#input\_allowed\_regions) | Regions the operator role is permitted to operate in. Null defaults to `[var.region]` (single-region restriction). Pass a wider list for multi-region setups, or `[]` to disable the restriction entirely. | `list(string)` | `null` | no |
-| <a name="input_audit_retention_days"></a> [audit\_retention\_days](#input\_audit\_retention\_days) | Days noncurrent log object versions are retained before expiring. Applied to both the audit log bucket and the Config history bucket. Default 730 (two years) per the master spec's OQ4 resolution; override for stricter compliance regimes. | `number` | `730` | no |
+| <a name="input_audit_retention_days"></a> [audit\_retention\_days](#input\_audit\_retention\_days) | Days noncurrent log object versions are retained before expiring. Current files never expire. Applied to both the audit log bucket and the Config history bucket. Default 730 (two years) per the master spec's OQ4 resolution; override for stricter compliance regimes. | `number` | `730` | no |
 | <a name="input_aws_config_excluded_resource_types"></a> [aws\_config\_excluded\_resource\_types](#input\_aws\_config\_excluded\_resource\_types) | Resource types the aws-config recorder leaves out, such as the `AWS::EC2::Instance` churn of a spot fleet. Empty (the default) records every supported type. Non-empty switches the recorder to `EXCLUSION_BY_RESOURCE_TYPES` and stops it recording global types beyond the IAM types AWS records regardless. | `list(string)` | `[]` | no |
 | <a name="input_config_bucket_name"></a> [config\_bucket\_name](#input\_config\_bucket\_name) | Override for the Config history bucket name. Defaults to `<project_name>-config-<account_id>`. | `string` | `null` | no |
 | <a name="input_enable_account_hardening"></a> [enable\_account\_hardening](#input\_enable\_account\_hardening) | Whether to provision the account-hardening sub-module (password policy, S3 public-access block, EBS default encryption, optional alias adoption). | `bool` | `true` | no |
@@ -156,7 +187,7 @@ No resources.
 | <a name="output_access_analyzer_arn"></a> [access\_analyzer\_arn](#output\_access\_analyzer\_arn) | ARN of the IAM Access Analyzer. Null when threat-detection is disabled or analyzer is opted out. |
 | <a name="output_account_alias"></a> [account\_alias](#output\_account\_alias) | IAM account alias managed by the account-hardening sub-module. Null when account-hardening is disabled or `manage_account_alias = false`. |
 | <a name="output_alerts_kms_key_arn"></a> [alerts\_kms\_key\_arn](#output\_alerts\_kms\_key\_arn) | ARN of the customer-managed CMK encrypting messages on the alerts topic. |
-| <a name="output_alerts_topic_arn"></a> [alerts\_topic\_arn](#output\_alerts\_topic\_arn) | ARN of the security alerts SNS topic. Downstream stacks fan their own alarms into this topic by attaching CloudWatch alarms / EventBridge targets to it. |
+| <a name="output_alerts_topic_arn"></a> [alerts\_topic\_arn](#output\_alerts\_topic\_arn) | ARN of the security alerts SNS topic. Your own EventBridge rules can target it; CloudWatch alarms cannot publish to it yet (see the alerts README). |
 | <a name="output_audit_log_bucket_arn"></a> [audit\_log\_bucket\_arn](#output\_audit\_log\_bucket\_arn) | ARN of the audit log bucket. |
 | <a name="output_audit_log_bucket_id"></a> [audit\_log\_bucket\_id](#output\_audit\_log\_bucket\_id) | Name of the S3 bucket holding CloudTrail logs. |
 | <a name="output_audit_log_kms_key_arn"></a> [audit\_log\_kms\_key\_arn](#output\_audit\_log\_kms\_key\_arn) | ARN of the customer-managed CMK encrypting CloudTrail logs at rest. |

@@ -24,13 +24,13 @@ administrative; for multi-account or SSO-driven setups, see the
 ```hcl
 module "operator_role" {
   source  = "gitlab.com/phpboyscout/security-baseline/aws//modules/operator-role"
-  version = "0.2.0"
+  version = "~> 0.4.0" # pre-1.0, a minor release may break: take patches only
 
   account_id = "111122223333"
   region     = "eu-west-2"
 
   tags = {
-    Project    = "phpboyscout"
+    Project    = "example"
     ManagedBy  = "opentofu"
     Repository = "example-org/example-repo"
   }

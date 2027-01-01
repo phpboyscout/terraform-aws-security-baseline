@@ -4,7 +4,7 @@ Multi-region CloudTrail trail + KMS-encrypted S3 log archive bucket.
 Hand-rolled (no upstream module) — the gnarly bits (CloudTrail
 service-principal access in the bucket and KMS policies) are short
 enough to keep direct control over, and we want the same
-`prevent_destroy` + TLS-only / SSE-KMS-only posture the bootstrap
+`prevent_destroy` + TLS-only posture the bootstrap
 state bucket has.
 
 ## What you get
@@ -14,9 +14,8 @@ state bucket has.
 - `aws_kms_key` + `aws_kms_alias` — customer CMK encrypting log
   files at rest. Rotation on; 30-day deletion window.
 - `aws_s3_bucket` — log archive bucket with versioning, SSE-KMS,
-  public-access block, BucketOwnerEnforced, lifecycle (multipart-
-  abort + transitions to STANDARD_IA at 90 days / GLACIER_IR at
-  180 days, expire at `var.log_retention_days`), TLS-only bucket
+  public-access block, BucketOwnerEnforced, lifecycle (see
+  [Retention](#retention)), TLS-only bucket
   policy, and `prevent_destroy = true`.
 
 ## Usage
@@ -24,14 +23,14 @@ state bucket has.
 ```hcl
 module "audit_logging" {
   source  = "gitlab.com/phpboyscout/security-baseline/aws//modules/audit-logging"
-  version = "0.2.0"
+  version = "~> 0.4.0" # pre-1.0, a minor release may break: take patches only
 
   account_id      = "111122223333"
   region          = "eu-west-2"
-  log_bucket_name = "phpboyscout-audit-logs-111122223333"
+  log_bucket_name = "example-audit-logs-111122223333"
 
   tags = {
-    Project    = "phpboyscout"
+    Project    = "example"
     ManagedBy  = "opentofu"
     Repository = "example-org/example-repo"
   }
@@ -41,10 +40,14 @@ module "audit_logging" {
 The trail's name defaults to `audit-logs`; override with `var.trail_name`
 if you need to coexist with another trail.
 
-## Retention default
+## Retention
 
-`var.log_retention_days` defaults to **730 (two years)**, per the
-master spec's open-question resolution. Compliance regimes
+**Logs are kept for ever, in S3 Standard.** `log_retention_days` (730 by default)
+and the moves to cheaper storage at 90 and 180 days apply only to old versions of
+an object. CloudTrail writes each log file once, so a log has no old version
+unless someone overwrites or deletes it.
+
+That meets the usual minimums below, and the cost grows with the log. Compliance regimes
 prescribe different floors:
 
 - **SOC 2 / GDPR** — 1 year is a sensible default.
@@ -52,9 +55,6 @@ prescribe different floors:
 - **HIPAA** — 6 years, with audit logs falling under that window.
 - **Financial-services regulators (SEC 17a-4, FINRA 4511)** — 6 to
   7 years.
-
-Override `log_retention_days` for stricter regimes; storage costs
-scale linearly but Glacier-IR is cheap.
 
 ## CloudWatch Logs integration
 
@@ -120,7 +120,7 @@ gives us bit-for-bit identical posture to the state bucket from
 | <a name="input_log_kms_alias"></a> [log\_kms\_alias](#input\_log\_kms\_alias) | Alias for the log-encryption CMK, without the `alias/` prefix. | `string` | `"audit-logs"` | no |
 | <a name="input_log_kms_deletion_window_in_days"></a> [log\_kms\_deletion\_window\_in\_days](#input\_log\_kms\_deletion\_window\_in\_days) | Days the log-encryption CMK lingers in PendingDeletion if scheduled for deletion. AWS-allowed range is 7-30. | `number` | `30` | no |
 | <a name="input_log_kms_enable_key_rotation"></a> [log\_kms\_enable\_key\_rotation](#input\_log\_kms\_enable\_key\_rotation) | Whether AWS automatically rotates the log-encryption CMK's key material annually. | `bool` | `true` | no |
-| <a name="input_log_retention_days"></a> [log\_retention\_days](#input\_log\_retention\_days) | Days noncurrent log object versions are retained before expiring. Defaults to 730 (two years), per the master spec's OQ4 resolution. | `number` | `730` | no |
+| <a name="input_log_retention_days"></a> [log\_retention\_days](#input\_log\_retention\_days) | Days noncurrent log object versions are retained before expiring. Current files never expire. Defaults to 730 (two years), per the master spec's OQ4 resolution. | `number` | `730` | no |
 | <a name="input_region"></a> [region](#input\_region) | Region the log bucket lives in. Surfaced via outputs so consuming stacks can reference the bucket's home region. | `string` | n/a | yes |
 | <a name="input_tags"></a> [tags](#input\_tags) | Tags applied to every taggable resource this module creates. Merged on top of the consuming provider's `default_tags` — module-supplied tags win on key conflict. | `map(string)` | `{}` | no |
 | <a name="input_trail_name"></a> [trail\_name](#input\_trail\_name) | Name of the CloudTrail trail. | `string` | `"audit-logs"` | no |

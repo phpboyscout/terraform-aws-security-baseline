@@ -13,7 +13,7 @@ tofu init
 tofu plan \
   -var 'account_id=111122223333' \
   -var 'region=eu-west-2' \
-  -var 'project_name=phpboyscout' \
+  -var 'project_name=example' \
   -var 'alerts_email=alerts@example.com'
 ```
 
@@ -47,7 +47,7 @@ source:
 ```hcl
 module "security_baseline" {
   source  = "gitlab.com/phpboyscout/security-baseline/aws"
-  version = "0.2.0"
+  version = "~> 0.4.0" # pre-1.0, a minor release may break: take patches only
   # ...
 }
 ```
@@ -63,15 +63,15 @@ block in your root and set `manage_account_alias = true`:
 ```hcl
 import {
   to = module.security_baseline.module.account_hardening[0].aws_iam_account_alias.this[0]
-  id = "phpboyscout"
+  id = "your-alias"
 }
 
 module "security_baseline" {
   source  = "gitlab.com/phpboyscout/security-baseline/aws"
-  version = "0.2.0"
+  version = "~> 0.4.0" # pre-1.0, a minor release may break: take patches only
   # ...
   manage_account_alias = true
-  account_alias        = "phpboyscout"
+  account_alias        = "your-alias"
 }
 ```
 
@@ -107,7 +107,7 @@ No resources.
 | Name | Description |
 | ---- | ----------- |
 | <a name="output_access_analyzer_arn"></a> [access\_analyzer\_arn](#output\_access\_analyzer\_arn) | ARN of the IAM Access Analyzer. |
-| <a name="output_alerts_topic_arn"></a> [alerts\_topic\_arn](#output\_alerts\_topic\_arn) | ARN of the security alerts SNS topic. Downstream stacks fan their own alarms in by attaching CloudWatch alarms or EventBridge targets to this ARN. |
+| <a name="output_alerts_topic_arn"></a> [alerts\_topic\_arn](#output\_alerts\_topic\_arn) | ARN of the security alerts SNS topic. Your own EventBridge rules can target it; CloudWatch alarms cannot publish to it yet (see the alerts README). |
 | <a name="output_audit_log_bucket_arn"></a> [audit\_log\_bucket\_arn](#output\_audit\_log\_bucket\_arn) | ARN of the audit log bucket. |
 | <a name="output_audit_trail_arn"></a> [audit\_trail\_arn](#output\_audit\_trail\_arn) | ARN of the CloudTrail trail. |
 | <a name="output_aws_config_bucket_arn"></a> [aws\_config\_bucket\_arn](#output\_aws\_config\_bucket\_arn) | ARN of the AWS Config history bucket. |

@@ -9,11 +9,11 @@ API calls) to a single email address.
 - `aws_sns_topic` — KMS-encrypted with a dedicated customer CMK,
   with a topic policy that allows the EventBridge service principal
   to publish (scoped via `aws:SourceAccount`).
-- `aws_sns_topic_subscription` — email subscription (requires manual
-  confirmation by the recipient on first apply; AWS sends the link).
+- `aws_sns_topic_subscription` — email subscription, which someone
+  must [confirm](#confirm-the-subscription).
 - `aws_kms_key` + `aws_kms_alias` — dedicated CMK so the alerts
   topic doesn't share encryption with the audit / config history.
-- Four `aws_cloudwatch_event_rule`s, each gated by an `enable_*`
+- `aws_cloudwatch_event_rule`s, each gated by an `enable_*`
   toggle:
   - `<topic>-guardduty-high` — GuardDuty findings of severity ≥ 7
     (HIGH or CRITICAL).
@@ -34,22 +34,35 @@ Each rule has a target wired to the SNS topic.
 ```hcl
 module "alerts" {
   source  = "gitlab.com/phpboyscout/security-baseline/aws//modules/alerts"
-  version = "0.2.0"
+  version = "~> 0.4.0" # pre-1.0, a minor release may break: take patches only
 
   account_id   = "111122223333"
   alerts_email = "alerts@example.com"
 
   tags = {
-    Project    = "phpboyscout"
+    Project    = "example"
     ManagedBy  = "opentofu"
     Repository = "example-org/example-repo"
   }
 }
 ```
 
-After apply, **check the email address for an AWS confirmation
-message and click the link.** The subscription stays
-`PendingConfirmation` until then; messages aren't delivered.
+## Confirm the subscription
+
+AWS emails the address a confirmation link, and sends no alerts until the
+subscription is confirmed. Don't click the link. Clicking it leaves an unsubscribe
+link in every alert that works for anyone who opens it, mail scanners included.
+
+Copy the link's address instead, take the value after `Token=`, and run:
+
+```sh
+aws sns confirm-subscription \
+  --topic-arn "arn:aws:sns:eu-west-2:111122223333:security-alerts" \
+  --token "<token>" \
+  --authenticate-on-unsubscribe true
+```
+
+Use your own topic's ARN, from the `topic_arn` output.
 
 ## Which Regions the root rules need
 
@@ -101,18 +114,13 @@ A rule disabled by hand shows as a change in the next `tofu plan`.
 
 ## Adding more alert sources
 
-Downstream stacks publish their own alarms / events to this topic by
-referencing the `topic_arn` output:
+Point your own EventBridge rules at the `topic_arn` output. The topic and its key
+already accept EventBridge from this account.
 
-```hcl
-resource "aws_cloudwatch_metric_alarm" "billing" {
-  # ...
-  alarm_actions = [module.alerts.topic_arn]
-}
-```
-
-The topic policy already allows the account principal full control,
-so no additional grants needed.
+**CloudWatch alarms don't arrive yet.** Neither the topic nor its key lets
+CloudWatch publish, so an alarm with this topic in `alarm_actions` changes state
+and no email is sent
+([#9](https://gitlab.com/phpboyscout/iac/terraform-aws-security-baseline/-/issues/9)).
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
@@ -153,7 +161,7 @@ so no additional grants needed.
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_account_id"></a> [account\_id](#input\_account\_id) | AWS account ID. Used in topic policy conditions and rule source-account scoping. | `string` | n/a | yes |
-| <a name="input_alerts_email"></a> [alerts\_email](#input\_alerts\_email) | Email address subscribed to the alerts topic. AWS will send a confirmation email on first apply — the subscription is `PendingConfirmation` until clicked. | `string` | n/a | yes |
+| <a name="input_alerts_email"></a> [alerts\_email](#input\_alerts\_email) | Email address subscribed to the alerts topic. AWS will send a confirmation email on first apply — the subscription is `PendingConfirmation` until confirmed; the README shows how. | `string` | n/a | yes |
 | <a name="input_enable_guardduty_finding_rule"></a> [enable\_guardduty\_finding\_rule](#input\_enable\_guardduty\_finding\_rule) | Whether to create an EventBridge rule forwarding GuardDuty findings of severity HIGH or CRITICAL (numeric ≥ 7) to the alerts topic. | `bool` | `true` | no |
 | <a name="input_enable_root_api_rule"></a> [enable\_root\_api\_rule](#input\_enable\_root\_api\_rule) | Whether to create an EventBridge rule alerting on any API call made by the root user, read-only calls included. It sees calls recorded in its own Region. IAM and other global services record theirs in us-east-1, which `modules/root-forwarder` covers. | `bool` | `true` | no |
 | <a name="input_enable_root_login_rule"></a> [enable\_root\_login\_rule](#input\_enable\_root\_login\_rule) | Whether to create an EventBridge rule alerting on root-account console sign-in events. AWS records root sign-ins only in us-east-1, us-east-2 or us-west-2, so outside those Regions also deploy `modules/root-forwarder` in each of the three. | `bool` | `true` | no |
@@ -172,6 +180,6 @@ so no additional grants needed.
 | <a name="output_kms_alias_name"></a> [kms\_alias\_name](#output\_kms\_alias\_name) | Full alias of the SNS-encryption CMK (with `alias/` prefix). |
 | <a name="output_kms_key_arn"></a> [kms\_key\_arn](#output\_kms\_key\_arn) | ARN of the customer-managed CMK encrypting messages on the alerts topic. |
 | <a name="output_subscription_pending_confirmation"></a> [subscription\_pending\_confirmation](#output\_subscription\_pending\_confirmation) | Reminder that the email subscription requires manual confirmation by the recipient on first apply. Always true at apply time; AWS confirms out-of-band. |
-| <a name="output_topic_arn"></a> [topic\_arn](#output\_topic\_arn) | ARN of the security alerts SNS topic. Downstream stacks fan their own alarms into this topic by attaching their CloudWatch alarms / EventBridge targets to it. |
+| <a name="output_topic_arn"></a> [topic\_arn](#output\_topic\_arn) | ARN of the security alerts SNS topic. Your own EventBridge rules can target it; CloudWatch alarms cannot publish to it yet (see the alerts README). |
 | <a name="output_topic_name"></a> [topic\_name](#output\_topic\_name) | Name of the alerts topic. |
 <!-- END_TF_DOCS -->

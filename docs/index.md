@@ -39,8 +39,11 @@ callers can compose à la carte.
 
 ## Start here
 
+- **[Before you start](https://gitlab.com/phpboyscout/iac/terraform-aws-security-baseline#before-you-start)**:
+  what applying it does to the whole account, what it costs, and how to undo a
+  trial.
 - **[Quick start](https://gitlab.com/phpboyscout/iac/terraform-aws-security-baseline#quick-start)**:
-  one-call usage in the README.
+  a complete configuration to copy.
 - **[Master spec](development/specs/2026-05-06-security-baseline-v0.1.md)**:
   scope decisions, sub-module breakdown, rejected alternatives,
   open-question resolutions, multi-cloud roadmap.

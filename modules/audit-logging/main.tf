@@ -3,7 +3,7 @@
 # archive bucket and a customer-managed KMS CMK. Hand-rolled because
 # the gnarly part (service-principal access in the bucket and KMS
 # policies) is short enough to keep direct control over, and we want
-# the same `prevent_destroy` + TLS-only / SSE-KMS-only policy the
+# the same `prevent_destroy` + TLS-only policy the
 # state bucket has.
 # ----------------------------------------------------------------------
 

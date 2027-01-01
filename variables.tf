@@ -116,7 +116,7 @@ variable "allowed_regions" {
 }
 
 variable "audit_retention_days" {
-  description = "Days noncurrent log object versions are retained before expiring. Applied to both the audit log bucket and the Config history bucket. Default 730 (two years) per the master spec's OQ4 resolution; override for stricter compliance regimes."
+  description = "Days noncurrent log object versions are retained before expiring. Current files never expire. Applied to both the audit log bucket and the Config history bucket. Default 730 (two years) per the master spec's OQ4 resolution; override for stricter compliance regimes."
   type        = number
   default     = 730
 

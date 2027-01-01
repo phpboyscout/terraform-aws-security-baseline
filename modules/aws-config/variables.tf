@@ -95,7 +95,7 @@ variable "snapshot_delivery_frequency" {
 }
 
 variable "history_retention_days" {
-  description = "Days noncurrent Config history object versions are retained before expiring. Defaults to 730 (two years), matching audit-logging."
+  description = "Days noncurrent Config history object versions are retained before expiring. Current files never expire. Defaults to 730 (two years), matching audit-logging."
   type        = number
   default     = 730
 

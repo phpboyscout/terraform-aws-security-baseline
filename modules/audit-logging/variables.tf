@@ -77,7 +77,7 @@ variable "enable_log_file_validation" {
 }
 
 variable "log_retention_days" {
-  description = "Days noncurrent log object versions are retained before expiring. Defaults to 730 (two years), per the master spec's OQ4 resolution."
+  description = "Days noncurrent log object versions are retained before expiring. Current files never expire. Defaults to 730 (two years), per the master spec's OQ4 resolution."
   type        = number
   default     = 730
 

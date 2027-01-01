@@ -2,7 +2,7 @@
 # aws-config — Config recorder + delivery channel + history bucket.
 #
 # Same posture as audit-logging: hand-rolled bucket with prevent_destroy
-# + TLS-only + SSE-KMS-only policy; customer-managed CMK; bucket policy
+# + TLS-only policy; customer-managed CMK; bucket policy
 # scoped to the Config service principal via aws:SourceAccount.
 # ----------------------------------------------------------------------
 

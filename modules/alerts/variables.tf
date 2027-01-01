@@ -9,7 +9,7 @@ variable "account_id" {
 }
 
 variable "alerts_email" {
-  description = "Email address subscribed to the alerts topic. AWS will send a confirmation email on first apply — the subscription is `PendingConfirmation` until clicked."
+  description = "Email address subscribed to the alerts topic. AWS will send a confirmation email on first apply — the subscription is `PendingConfirmation` until confirmed; the README shows how."
   type        = string
 
   validation {

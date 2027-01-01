@@ -18,7 +18,7 @@ provider "aws" {
 
 module "root_forwarder_us_east_1" {
   source  = "gitlab.com/phpboyscout/security-baseline/aws//modules/root-forwarder"
-  version = "~> 0.4"
+  version = "~> 0.4.0" # pre-1.0, a minor release may break: take patches only
 
   providers = { aws = aws.us_east_1 }
 
