@@ -22,8 +22,8 @@ API calls) to a single email address.
     avoid duplicate alerts when the GuardDuty integration imports
     them into Security Hub.
   - `<topic>-root-login` — root-account console sign-in events.
-  - `<topic>-root-api` — root-account API calls excluding console
-    sign-in.
+  - `<topic>-root-api` — root-account API calls to any service,
+    read-only ones included.
 
 Each rule has a target wired to the SNS topic.
 
@@ -49,19 +49,24 @@ After apply, **check the email address for an AWS confirmation
 message and click the link.** The subscription stays
 `PendingConfirmation` until then; messages aren't delivered.
 
-## Multi-region note for root-account rules
+## Which Regions the root rules need
 
-Console sign-in events (`aws.signin` source) and root-user API calls
-are emitted in `us-east-1` for AWS partition. Multi-region CloudTrail
-copies them to all regions, but EventBridge rules in non-us-east-1
-regions don't always fire on console-sign-in events as reliably as
-in us-east-1.
+EventBridge sees a CloudTrail event only in the Region that recorded it.
+A multi-region trail collects every Region's events into one bucket, but
+doesn't copy them to other Regions' event buses. So the two root rules
+see only their own Region, and these happen elsewhere:
 
-For complete coverage, deploy a second copy of this module to
-`us-east-1` with only `enable_root_login_rule` and `enable_root_api_rule`
-set to `true` (and the GuardDuty / Security Hub flags `false`). v0.2
-of this module may add a built-in mechanism for this; for now it's a
-deliberate caller-side composition.
+- **Root sign-in** is recorded in `us-east-1`, `us-east-2` or
+  `us-west-2` ([AWS](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-aws-console-sign-in-events.html)).
+- **IAM and other global services** record their calls in `us-east-1`.
+- **Any other Region** records the calls made to it.
+
+Deploy [`root-forwarder`](../root-forwarder/) in each of those three
+Regions, apart from the one this module is in. It sends root activity to
+this module's Region, where these rules raise the alert.
+
+Read-only calls count too, so browsing the console as root sends many
+emails. Calls an AWS service makes on root's behalf don't.
 
 ## Adding more alert sources
 
@@ -117,8 +122,8 @@ so no additional grants needed.
 | <a name="input_account_id"></a> [account\_id](#input\_account\_id) | AWS account ID. Used in topic policy conditions and rule source-account scoping. | `string` | n/a | yes |
 | <a name="input_alerts_email"></a> [alerts\_email](#input\_alerts\_email) | Email address subscribed to the alerts topic. AWS will send a confirmation email on first apply — the subscription is `PendingConfirmation` until clicked. | `string` | n/a | yes |
 | <a name="input_enable_guardduty_finding_rule"></a> [enable\_guardduty\_finding\_rule](#input\_enable\_guardduty\_finding\_rule) | Whether to create an EventBridge rule forwarding GuardDuty findings of severity HIGH or CRITICAL (numeric ≥ 7) to the alerts topic. | `bool` | `true` | no |
-| <a name="input_enable_root_api_rule"></a> [enable\_root\_api\_rule](#input\_enable\_root\_api\_rule) | Whether to create an EventBridge rule alerting on any non-ConsoleLogin API call made by the root user. Same multi-region caveat as the console-sign-in rule. | `bool` | `true` | no |
-| <a name="input_enable_root_login_rule"></a> [enable\_root\_login\_rule](#input\_enable\_root\_login\_rule) | Whether to create an EventBridge rule alerting on root-account console sign-in events. NOTE: console sign-in CloudTrail events originate in us-east-1; this rule only fires on it from regions that receive the multi-region trail copy. For complete coverage, additionally deploy this module to us-east-1 with this flag on. | `bool` | `true` | no |
+| <a name="input_enable_root_api_rule"></a> [enable\_root\_api\_rule](#input\_enable\_root\_api\_rule) | Whether to create an EventBridge rule alerting on any API call made by the root user, read-only calls included. It sees calls recorded in its own Region. IAM and other global services record theirs in us-east-1, which `modules/root-forwarder` covers. | `bool` | `true` | no |
+| <a name="input_enable_root_login_rule"></a> [enable\_root\_login\_rule](#input\_enable\_root\_login\_rule) | Whether to create an EventBridge rule alerting on root-account console sign-in events. AWS records root sign-ins only in us-east-1, us-east-2 or us-west-2, so outside those Regions also deploy `modules/root-forwarder` in each of the three. | `bool` | `true` | no |
 | <a name="input_enable_securityhub_finding_rule"></a> [enable\_securityhub\_finding\_rule](#input\_enable\_securityhub\_finding\_rule) | Whether to create an EventBridge rule forwarding Security Hub findings of severity HIGH or CRITICAL to the alerts topic. Excludes GuardDuty-sourced findings (deduped — they fire via the GuardDuty rule). | `bool` | `true` | no |
 | <a name="input_kms_alias"></a> [kms\_alias](#input\_kms\_alias) | Alias for the SNS-encryption CMK, without the `alias/` prefix. | `string` | `"sns-alerts"` | no |
 | <a name="input_kms_deletion_window_in_days"></a> [kms\_deletion\_window\_in\_days](#input\_kms\_deletion\_window\_in\_days) | Days the SNS CMK lingers in PendingDeletion if scheduled for deletion. AWS-allowed range is 7-30. | `number` | `30` | no |

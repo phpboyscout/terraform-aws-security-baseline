@@ -1,0 +1,21 @@
+{
+  "version": "0",
+  "source": "aws.signin",
+  "detail-type": "AWS Console Sign In via CloudTrail",
+  "account": "111122223333",
+  "region": "us-east-1",
+  "detail": {
+    "eventVersion": "1.08",
+    "userIdentity": {
+      "type": "IAMUser",
+      "principalId": "AIDAEXAMPLE",
+      "arn": "arn:aws:iam::111122223333:user/alice",
+      "accountId": "111122223333",
+      "userName": "alice"
+    },
+    "eventSource": "signin.amazonaws.com",
+    "eventName": "ConsoleLogin",
+    "awsRegion": "us-east-1",
+    "readOnly": false
+  }
+}

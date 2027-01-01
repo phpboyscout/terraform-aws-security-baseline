@@ -66,13 +66,13 @@ variable "enable_securityhub_finding_rule" {
 }
 
 variable "enable_root_login_rule" {
-  description = "Whether to create an EventBridge rule alerting on root-account console sign-in events. NOTE: console sign-in CloudTrail events originate in us-east-1; this rule only fires on it from regions that receive the multi-region trail copy. For complete coverage, additionally deploy this module to us-east-1 with this flag on."
+  description = "Whether to create an EventBridge rule alerting on root-account console sign-in events. AWS records root sign-ins only in us-east-1, us-east-2 or us-west-2, so outside those Regions also deploy `modules/root-forwarder` in each of the three."
   type        = bool
   default     = true
 }
 
 variable "enable_root_api_rule" {
-  description = "Whether to create an EventBridge rule alerting on any non-ConsoleLogin API call made by the root user. Same multi-region caveat as the console-sign-in rule."
+  description = "Whether to create an EventBridge rule alerting on any API call made by the root user, read-only calls included. It sees calls recorded in its own Region. IAM and other global services record theirs in us-east-1, which `modules/root-forwarder` covers."
   type        = bool
   default     = true
 }

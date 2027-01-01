@@ -31,6 +31,9 @@ Six sub-modules, no framework, no labels conventions:
 - **`operator-role`**: `InfraAdmin` with MFA-required trust + a
   configurable region-restriction policy.
 
+A seventh, **`root-forwarder`**, is deployed on its own in other Regions.
+It sends root-account activity to the Region where `alerts` runs.
+
 Each sub-module is gated by a corresponding `enable_*` toggle so
 callers can compose à la carte.
 

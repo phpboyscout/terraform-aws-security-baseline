@@ -1,0 +1,21 @@
+{
+  "version": "0",
+  "source": "aws.iam",
+  "detail-type": "AWS API Call via CloudTrail",
+  "account": "111122223333",
+  "region": "us-east-1",
+  "detail": {
+    "eventVersion": "1.08",
+    "userIdentity": {
+      "type": "IAMUser",
+      "principalId": "AIDAEXAMPLE",
+      "arn": "arn:aws:iam::111122223333:user/alice",
+      "accountId": "111122223333",
+      "userName": "alice"
+    },
+    "eventSource": "iam.amazonaws.com",
+    "eventName": "CreateUser",
+    "awsRegion": "us-east-1",
+    "readOnly": false
+  }
+}

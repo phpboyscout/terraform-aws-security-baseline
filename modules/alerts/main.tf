@@ -190,8 +190,8 @@ resource "aws_cloudwatch_event_target" "securityhub_to_sns" {
   arn       = aws_sns_topic.this.arn
 }
 
-# Root-account console sign-in (CloudTrail event delivered to
-# EventBridge via the multi-region trail).
+# Root-account console sign-in. AWS records it in us-east-1, us-east-2 or
+# us-west-2 only; modules/root-forwarder brings it here from there.
 resource "aws_cloudwatch_event_rule" "root_login" {
   count = var.enable_root_login_rule ? 1 : 0
 
@@ -218,9 +218,8 @@ resource "aws_cloudwatch_event_target" "root_login_to_sns" {
   arn       = aws_sns_topic.this.arn
 }
 
-# Root-account API calls (anything that isn't a console sign-in).
-# Catches programmatic root-credential use — should be near-zero in a
-# well-run account.
+# Root-account API calls. `source` is left out on purpose: it names the
+# service that was called, so any value would drop calls to the others.
 resource "aws_cloudwatch_event_rule" "root_api" {
   count = var.enable_root_api_rule ? 1 : 0
 
@@ -228,13 +227,17 @@ resource "aws_cloudwatch_event_rule" "root_api" {
   description = "Root-account API call (excluding console sign-in)."
   tags        = local.tags
 
+  # ENABLED would skip read-only calls.
+  state = "ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS"
+
   event_pattern = jsonencode({
-    source = ["aws.cloudtrail"]
+    "detail-type" = ["AWS API Call via CloudTrail"]
     detail = {
       userIdentity = {
         type = ["Root"]
+        # Calls AWS services make on root's behalf are not root activity.
+        invokedBy = [{ exists = false }]
       }
-      eventName = [{ "anything-but" = "ConsoleLogin" }]
     }
   })
 }

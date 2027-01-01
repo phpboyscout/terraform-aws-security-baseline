@@ -52,7 +52,7 @@ include:
       # `.` runs `tofu fmt -recursive` from root and tflint per-path.
       # terraform-docs iterates each entry: root + each sub-module + the
       # example get their READMEs re-injected.
-      paths: ". modules/account-hardening modules/alerts modules/audit-logging modules/aws-config modules/operator-role modules/threat-detection examples/minimal"
+      paths: ". modules/account-hardening modules/alerts modules/audit-logging modules/aws-config modules/operator-role modules/root-forwarder modules/threat-detection examples/minimal"
 
   - component: gitlab.com/phpboyscout/cicd/tofu-security@main
     inputs:
@@ -65,7 +65,7 @@ include:
       stage: test
       # Root + each sub-module + example. tofu-validate skips dirs
       # without *.tf files automatically.
-      validate_paths: ". modules/account-hardening modules/alerts modules/audit-logging modules/aws-config modules/operator-role modules/threat-detection examples/minimal"
+      validate_paths: ". modules/account-hardening modules/alerts modules/audit-logging modules/aws-config modules/operator-role modules/root-forwarder modules/threat-detection examples/minimal"
 
   - component: gitlab.com/phpboyscout/cicd/zensical-pages@main
     inputs:
@@ -92,3 +92,19 @@ include:
   # refs current, via the cicd preset extended in renovate.json. Runs only
   # on the renovate-daily pipeline schedule; the other jobs self-exclude
   # from schedule pipelines.
+
+# Runs tests/*.tftest.hcl, as `just test` does. Drop it once the shared
+# component runs them: phpboyscout/cicd#242.
+tofu-test:
+  stage: test
+  image: registry.gitlab.com/phpboyscout/images/tofu-tools:v0.1.14
+  interruptible: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      when: never
+    - if: '$CI_COMMIT_TAG'
+      when: never
+    - when: on_success
+  script:
+    - tofu init -backend=false -input=false -no-color
+    - tofu test -no-color

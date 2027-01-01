@@ -1,0 +1,21 @@
+{
+  "version": "0",
+  "source": "aws.s3",
+  "detail-type": "AWS API Call via CloudTrail",
+  "account": "111122223333",
+  "region": "eu-west-2",
+  "detail": {
+    "eventVersion": "1.08",
+    "userIdentity": {
+      "type": "Root",
+      "principalId": "111122223333",
+      "arn": "arn:aws:iam::111122223333:root",
+      "accountId": "111122223333",
+      "accessKeyId": ""
+    },
+    "eventSource": "s3.amazonaws.com",
+    "eventName": "DeleteBucket",
+    "awsRegion": "eu-west-2",
+    "readOnly": false
+  }
+}

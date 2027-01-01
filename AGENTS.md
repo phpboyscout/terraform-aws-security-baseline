@@ -12,7 +12,7 @@ that module produces the bare minimum needed for the next `tofu apply`
 role); this one runs second and brings the account up to "ready for
 workloads".
 
-Six sub-modules behind a thin root:
+Six sub-modules behind a thin root, and one deployed on its own:
 
 | Sub-module | Produces |
 |---|---|
@@ -21,10 +21,12 @@ Six sub-modules behind a thin root:
 | `modules/aws-config/` | Config recorder + delivery channel + history bucket |
 | `modules/threat-detection/` | GuardDuty + Security Hub (FSBP + CIS v3.0) + Access Analyzer |
 | `modules/alerts/` | SNS topic + email subscription + EventBridge rules |
+| `modules/root-forwarder/` | EventBridge rule sending root activity from another Region to the alerts Region |
 | `modules/operator-role/` | InfraAdmin role with MFA-required trust + region-restriction policy |
 
-Each sub-module is gated by a corresponding `enable_*` toggle on the
-root so callers can compose à la carte.
+Each is gated by a corresponding `enable_*` toggle on the root so callers
+can compose à la carte, except `root-forwarder`. That one runs in other
+Regions, so the caller deploys it with their own provider for each.
 
 **Out of scope** (and why): bootstrap concerns (state backend, OIDC,
 automation role) live in `terraform-aws-bootstrap`. Workload-specific
