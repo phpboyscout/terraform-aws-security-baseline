@@ -59,7 +59,8 @@ account, not just what it creates:
   trial you want to undo.
 
 `InfraAdmin` is for IAM users with an MFA device. If people sign in through IAM
-Identity Center, they can't assume it: set `enable_operator_role = false`.
+Identity Center, either name the one user and permission set that may assume it in
+`operator_identity_center_trust`, or set `enable_operator_role = false`.
 
 ## Quick start
 
@@ -174,6 +175,7 @@ No resources.
 | <a name="input_enable_threat_detection"></a> [enable\_threat\_detection](#input\_enable\_threat\_detection) | Whether to provision the threat-detection sub-module (GuardDuty + Security Hub + Access Analyzer). | `bool` | `true` | no |
 | <a name="input_log_bucket_name"></a> [log\_bucket\_name](#input\_log\_bucket\_name) | Override for the audit log bucket name. Defaults to `<project_name>-audit-logs-<account_id>`. S3 names are globally unique. | `string` | `null` | no |
 | <a name="input_manage_account_alias"></a> [manage\_account\_alias](#input\_manage\_account\_alias) | Whether the account-hardening sub-module takes over the IAM account alias. Default false (caller may already manage it elsewhere). When true, `account_alias` must be the existing value. | `bool` | `false` | no |
+| <a name="input_operator_identity_center_trust"></a> [operator\_identity\_center\_trust](#input\_operator\_identity\_center\_trust) | Let one IAM Identity Center user assume the operator role, through one permission set assigned in this account, instead of an IAM user with MFA. Identity Center must enforce MFA at sign-in. Null keeps the MFA conditions. | <pre>object({<br/>    permission_set = string<br/>    user_name      = string<br/>  })</pre> | `null` | no |
 | <a name="input_operator_role_name"></a> [operator\_role\_name](#input\_operator\_role\_name) | Name of the operator role. | `string` | `"InfraAdmin"` | no |
 | <a name="input_project_name"></a> [project\_name](#input\_project\_name) | Short, kebab-case identifier used to derive default resource names (audit log bucket, Config history bucket). Override the individual `*_name` inputs to break this convention. | `string` | n/a | yes |
 | <a name="input_region"></a> [region](#input\_region) | Primary region. The audit log + Config history buckets live here; GuardDuty / Security Hub / Access Analyzer run here; the operator role's region restriction defaults to this region only. | `string` | n/a | yes |
@@ -198,7 +200,7 @@ No resources.
 | <a name="output_aws_config_recorder_role_arn"></a> [aws\_config\_recorder\_role\_arn](#output\_aws\_config\_recorder\_role\_arn) | ARN of the IAM role Config assumes. |
 | <a name="output_ebs_default_kms_key_arn"></a> [ebs\_default\_kms\_key\_arn](#output\_ebs\_default\_kms\_key\_arn) | ARN of the customer-managed CMK used as the EBS default-encryption key. Null when account-hardening is disabled. |
 | <a name="output_guardduty_detector_id"></a> [guardduty\_detector\_id](#output\_guardduty\_detector\_id) | ID of the GuardDuty detector. Null when threat-detection is disabled or guardduty is opted out. |
-| <a name="output_operator_role_arn"></a> [operator\_role\_arn](#output\_operator\_role\_arn) | ARN of the operator role. Humans assume this with MFA via `aws sts assume-role`. Null when operator-role is disabled. |
+| <a name="output_operator_role_arn"></a> [operator\_role\_arn](#output\_operator\_role\_arn) | ARN of the operator role. People assume it with MFA, or from IAM Identity Center when `operator_identity_center_trust` is set. Null when operator-role is disabled. |
 | <a name="output_operator_role_name"></a> [operator\_role\_name](#output\_operator\_role\_name) | Name of the operator role. |
 <!-- END_TF_DOCS -->
 

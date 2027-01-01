@@ -88,7 +88,7 @@ output "alerts_kms_key_arn" {
 # ---------- operator-role ---------------------------------------------
 
 output "operator_role_arn" {
-  description = "ARN of the operator role. Humans assume this with MFA via `aws sts assume-role`. Null when operator-role is disabled."
+  description = "ARN of the operator role. People assume it with MFA, or from IAM Identity Center when `operator_identity_center_trust` is set. Null when operator-role is disabled."
   value       = var.enable_operator_role ? module.operator_role[0].role_arn : null
 }
 

@@ -1,5 +1,6 @@
 # ----------------------------------------------------------------------
-# operator-role — InfraAdmin role with an MFA-required trust policy and
+# operator-role — InfraAdmin role with a trust policy that needs MFA, or
+# one Identity Center user and permission set, and
 # (optionally) an inline policy denying actions outside an allow-listed
 # set of regions, with carve-outs for globally-scoped services.
 #
@@ -15,6 +16,10 @@ locals {
   effective_allowed_regions = var.allowed_regions != null ? var.allowed_regions : [var.region]
 
   region_restriction_enabled = length(local.effective_allowed_regions) > 0
+
+  # Identity Center sessions don't carry the MFA keys, so requiring both would
+  # let nobody in.
+  mfa_conditions = var.require_mfa && var.identity_center_trust == null
 }
 
 # ---------- Trust policy ----------------------------------------------
@@ -31,7 +36,7 @@ data "aws_iam_policy_document" "trust" {
     }
 
     dynamic "condition" {
-      for_each = var.require_mfa ? [1] : []
+      for_each = local.mfa_conditions ? [1] : []
       content {
         test     = "Bool"
         variable = "aws:MultiFactorAuthPresent"
@@ -40,11 +45,34 @@ data "aws_iam_policy_document" "trust" {
     }
 
     dynamic "condition" {
-      for_each = var.require_mfa ? [1] : []
+      for_each = local.mfa_conditions ? [1] : []
       content {
         test     = "NumericLessThan"
         variable = "aws:MultiFactorAuthAge"
         values   = [tostring(var.mfa_age)]
+      }
+    }
+
+    # The role's path has no Region when Identity Center runs in us-east-1.
+    dynamic "condition" {
+      for_each = var.identity_center_trust == null ? [] : [var.identity_center_trust.permission_set]
+      content {
+        test     = "ArnLike"
+        variable = "aws:PrincipalArn"
+        values = [
+          for path in ["", "*/"] :
+          "arn:aws:iam::${var.account_id}:role/aws-reserved/sso.amazonaws.com/${path}AWSReservedSSO_${condition.value}_????????????????"
+        ]
+      }
+    }
+
+    # AWS sets the end of an Identity Center session's user ID to the user name.
+    dynamic "condition" {
+      for_each = var.identity_center_trust == null ? [] : [var.identity_center_trust.user_name]
+      content {
+        test     = "StringLike"
+        variable = "aws:userid"
+        values   = ["*:${condition.value}"]
       }
     }
   }
@@ -57,6 +85,13 @@ resource "aws_iam_role" "this" {
   assume_role_policy   = data.aws_iam_policy_document.trust.json
   max_session_duration = var.max_session_duration
   tags                 = local.tags
+
+  lifecycle {
+    precondition {
+      condition     = var.require_mfa || var.identity_center_trust != null
+      error_message = "require_mfa = false needs identity_center_trust. Without either, anyone in the account who may call sts:AssumeRole gets this role."
+    }
+  }
 }
 
 resource "aws_iam_role_policy_attachment" "admin" {

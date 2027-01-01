@@ -1,5 +1,5 @@
 output "role_arn" {
-  description = "ARN of the operator role. Humans assume this with MFA via `aws sts assume-role` (or, more commonly, an SSO-style helper)."
+  description = "ARN of the operator role. People assume it with MFA, or from IAM Identity Center when `identity_center_trust` is set."
   value       = aws_iam_role.this.arn
 }
 

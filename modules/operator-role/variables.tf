@@ -28,9 +28,28 @@ variable "tags" {
 # ---------- Trust policy ----------------------------------------------
 
 variable "require_mfa" {
-  description = "Whether the assume-role trust policy requires `aws:MultiFactorAuthPresent = true`. Strongly recommended for any role granting administrative access. Disable only for break-glass / emergency-only roles where MFA is impossible."
+  description = "Whether the assume-role trust policy requires `aws:MultiFactorAuthPresent = true`. Has no effect when `identity_center_trust` is set. Setting it to false without that is refused, because it would open the role to anyone in the account who may call `sts:AssumeRole`."
   type        = bool
   default     = true
+}
+
+variable "identity_center_trust" {
+  description = "Let one IAM Identity Center user assume the role, through one permission set assigned in this account. Replaces the MFA conditions, which an Identity Center session can never meet: Identity Center must enforce MFA at sign-in instead. Null keeps the MFA conditions."
+  type = object({
+    permission_set = string
+    user_name      = string
+  })
+  default = null
+
+  validation {
+    condition     = var.identity_center_trust == null || can(regex("^[A-Za-z0-9+=,.@_-]+$", var.identity_center_trust.permission_set))
+    error_message = "identity_center_trust.permission_set must be a permission set's name, without wildcards."
+  }
+
+  validation {
+    condition     = var.identity_center_trust == null || can(regex("^[A-Za-z0-9+=,.@_-]+$", var.identity_center_trust.user_name))
+    error_message = "identity_center_trust.user_name must be a user name, without wildcards."
+  }
 }
 
 variable "mfa_age" {

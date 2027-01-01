@@ -169,3 +169,12 @@ variable "operator_role_name" {
   type        = string
   default     = "InfraAdmin"
 }
+
+variable "operator_identity_center_trust" {
+  description = "Let one IAM Identity Center user assume the operator role, through one permission set assigned in this account, instead of an IAM user with MFA. Identity Center must enforce MFA at sign-in. Null keeps the MFA conditions."
+  type = object({
+    permission_set = string
+    user_name      = string
+  })
+  default = null
+}

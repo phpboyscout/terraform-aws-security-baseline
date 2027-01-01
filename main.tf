@@ -76,5 +76,7 @@ module "operator_role" {
   role_name       = var.operator_role_name
   allowed_regions = var.allowed_regions
 
+  identity_center_trust = var.operator_identity_center_trust
+
   tags = var.tags
 }
