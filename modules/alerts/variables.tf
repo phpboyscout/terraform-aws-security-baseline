@@ -76,3 +76,9 @@ variable "enable_root_api_rule" {
   type        = bool
   default     = true
 }
+
+variable "enable_tampering_rule" {
+  description = "Whether to create an EventBridge rule alerting when someone stops, changes or deletes a CloudTrail trail, changes or deletes this module's rules, topic or subscription, or disables any KMS key in the Region, schedules its deletion or changes its policy. It also fires when tofu makes those changes."
+  type        = bool
+  default     = true
+}

@@ -1,0 +1,469 @@
+{
+  "match": [
+    {
+      "version": "0",
+      "source": "aws.cloudtrail",
+      "detail-type": "AWS API Call via CloudTrail",
+      "account": "111122223333",
+      "region": "eu-west-2",
+      "detail": {
+        "eventVersion": "1.08",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "accountId": "111122223333"
+        },
+        "eventSource": "cloudtrail.amazonaws.com",
+        "eventName": "StopLogging",
+        "awsRegion": "eu-west-2",
+        "readOnly": false,
+        "requestParameters": {
+          "name": "arn:aws:cloudtrail:eu-west-2:111122223333:trail/main"
+        }
+      }
+    },
+    {
+      "version": "0",
+      "source": "aws.cloudtrail",
+      "detail-type": "AWS API Call via CloudTrail",
+      "account": "111122223333",
+      "region": "eu-west-2",
+      "detail": {
+        "eventVersion": "1.08",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "accountId": "111122223333"
+        },
+        "eventSource": "cloudtrail.amazonaws.com",
+        "eventName": "DeleteTrail",
+        "awsRegion": "eu-west-2",
+        "readOnly": false,
+        "requestParameters": {
+          "name": "arn:aws:cloudtrail:eu-west-2:111122223333:trail/main"
+        }
+      }
+    },
+    {
+      "version": "0",
+      "source": "aws.cloudtrail",
+      "detail-type": "AWS API Call via CloudTrail",
+      "account": "111122223333",
+      "region": "eu-west-2",
+      "detail": {
+        "eventVersion": "1.08",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "accountId": "111122223333"
+        },
+        "eventSource": "cloudtrail.amazonaws.com",
+        "eventName": "UpdateTrail",
+        "awsRegion": "eu-west-2",
+        "readOnly": false,
+        "requestParameters": {
+          "name": "arn:aws:cloudtrail:eu-west-2:111122223333:trail/main"
+        }
+      }
+    },
+    {
+      "version": "0",
+      "source": "aws.cloudtrail",
+      "detail-type": "AWS API Call via CloudTrail",
+      "account": "111122223333",
+      "region": "eu-west-2",
+      "detail": {
+        "eventVersion": "1.08",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "accountId": "111122223333"
+        },
+        "eventSource": "cloudtrail.amazonaws.com",
+        "eventName": "PutEventSelectors",
+        "awsRegion": "eu-west-2",
+        "readOnly": false,
+        "requestParameters": {
+          "trailName": "main"
+        }
+      }
+    },
+    {
+      "version": "0",
+      "source": "aws.events",
+      "detail-type": "AWS API Call via CloudTrail",
+      "account": "111122223333",
+      "region": "eu-west-2",
+      "detail": {
+        "eventVersion": "1.08",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "accountId": "111122223333"
+        },
+        "eventSource": "events.amazonaws.com",
+        "eventName": "DisableRule",
+        "awsRegion": "eu-west-2",
+        "readOnly": false,
+        "requestParameters": {
+          "name": "security-alerts-guardduty-high"
+        }
+      }
+    },
+    {
+      "version": "0",
+      "source": "aws.events",
+      "detail-type": "AWS API Call via CloudTrail",
+      "account": "111122223333",
+      "region": "eu-west-2",
+      "detail": {
+        "eventVersion": "1.08",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "accountId": "111122223333"
+        },
+        "eventSource": "events.amazonaws.com",
+        "eventName": "DeleteRule",
+        "awsRegion": "eu-west-2",
+        "readOnly": false,
+        "requestParameters": {
+          "name": "security-alerts-guardduty-high"
+        }
+      }
+    },
+    {
+      "version": "0",
+      "source": "aws.events",
+      "detail-type": "AWS API Call via CloudTrail",
+      "account": "111122223333",
+      "region": "eu-west-2",
+      "detail": {
+        "eventVersion": "1.08",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "accountId": "111122223333"
+        },
+        "eventSource": "events.amazonaws.com",
+        "eventName": "PutRule",
+        "awsRegion": "eu-west-2",
+        "readOnly": false,
+        "requestParameters": {
+          "name": "security-alerts-guardduty-high"
+        }
+      }
+    },
+    {
+      "version": "0",
+      "source": "aws.events",
+      "detail-type": "AWS API Call via CloudTrail",
+      "account": "111122223333",
+      "region": "eu-west-2",
+      "detail": {
+        "eventVersion": "1.08",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "accountId": "111122223333"
+        },
+        "eventSource": "events.amazonaws.com",
+        "eventName": "RemoveTargets",
+        "awsRegion": "eu-west-2",
+        "readOnly": false,
+        "requestParameters": {
+          "rule": "security-alerts-guardduty-high"
+        }
+      }
+    },
+    {
+      "version": "0",
+      "source": "aws.events",
+      "detail-type": "AWS API Call via CloudTrail",
+      "account": "111122223333",
+      "region": "eu-west-2",
+      "detail": {
+        "eventVersion": "1.08",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "accountId": "111122223333"
+        },
+        "eventSource": "events.amazonaws.com",
+        "eventName": "PutTargets",
+        "awsRegion": "eu-west-2",
+        "readOnly": false,
+        "requestParameters": {
+          "rule": "security-alerts-guardduty-high"
+        }
+      }
+    },
+    {
+      "version": "0",
+      "source": "aws.sns",
+      "detail-type": "AWS API Call via CloudTrail",
+      "account": "111122223333",
+      "region": "eu-west-2",
+      "detail": {
+        "eventVersion": "1.08",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "accountId": "111122223333"
+        },
+        "eventSource": "sns.amazonaws.com",
+        "eventName": "DeleteTopic",
+        "awsRegion": "eu-west-2",
+        "readOnly": false,
+        "requestParameters": {
+          "topicArn": "arn:aws:sns:eu-west-2:111122223333:security-alerts"
+        }
+      }
+    },
+    {
+      "version": "0",
+      "source": "aws.sns",
+      "detail-type": "AWS API Call via CloudTrail",
+      "account": "111122223333",
+      "region": "eu-west-2",
+      "detail": {
+        "eventVersion": "1.08",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "accountId": "111122223333"
+        },
+        "eventSource": "sns.amazonaws.com",
+        "eventName": "SetTopicAttributes",
+        "awsRegion": "eu-west-2",
+        "readOnly": false,
+        "requestParameters": {
+          "topicArn": "arn:aws:sns:eu-west-2:111122223333:security-alerts"
+        }
+      }
+    },
+    {
+      "version": "0",
+      "source": "aws.sns",
+      "detail-type": "AWS API Call via CloudTrail",
+      "account": "111122223333",
+      "region": "eu-west-2",
+      "detail": {
+        "eventVersion": "1.08",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "accountId": "111122223333"
+        },
+        "eventSource": "sns.amazonaws.com",
+        "eventName": "Unsubscribe",
+        "awsRegion": "eu-west-2",
+        "readOnly": false,
+        "requestParameters": {
+          "subscriptionArn": "arn:aws:sns:eu-west-2:111122223333:security-alerts:00000000-0000-0000-0000-000000000000"
+        }
+      }
+    },
+    {
+      "version": "0",
+      "source": "aws.sns",
+      "detail-type": "AWS API Call via CloudTrail",
+      "account": "111122223333",
+      "region": "eu-west-2",
+      "detail": {
+        "eventVersion": "1.08",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "accountId": "111122223333"
+        },
+        "eventSource": "sns.amazonaws.com",
+        "eventName": "SetSubscriptionAttributes",
+        "awsRegion": "eu-west-2",
+        "readOnly": false,
+        "requestParameters": {
+          "subscriptionArn": "arn:aws:sns:eu-west-2:111122223333:security-alerts:00000000-0000-0000-0000-000000000000"
+        }
+      }
+    },
+    {
+      "version": "0",
+      "source": "aws.kms",
+      "detail-type": "AWS API Call via CloudTrail",
+      "account": "111122223333",
+      "region": "eu-west-2",
+      "detail": {
+        "eventVersion": "1.08",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "accountId": "111122223333"
+        },
+        "eventSource": "kms.amazonaws.com",
+        "eventName": "ScheduleKeyDeletion",
+        "awsRegion": "eu-west-2",
+        "readOnly": false,
+        "requestParameters": {
+          "keyId": "00000000-0000-0000-0000-000000000000"
+        }
+      }
+    },
+    {
+      "version": "0",
+      "source": "aws.kms",
+      "detail-type": "AWS API Call via CloudTrail",
+      "account": "111122223333",
+      "region": "eu-west-2",
+      "detail": {
+        "eventVersion": "1.08",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "accountId": "111122223333"
+        },
+        "eventSource": "kms.amazonaws.com",
+        "eventName": "DisableKey",
+        "awsRegion": "eu-west-2",
+        "readOnly": false,
+        "requestParameters": {
+          "keyId": "00000000-0000-0000-0000-000000000000"
+        }
+      }
+    },
+    {
+      "version": "0",
+      "source": "aws.kms",
+      "detail-type": "AWS API Call via CloudTrail",
+      "account": "111122223333",
+      "region": "eu-west-2",
+      "detail": {
+        "eventVersion": "1.08",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "accountId": "111122223333"
+        },
+        "eventSource": "kms.amazonaws.com",
+        "eventName": "PutKeyPolicy",
+        "awsRegion": "eu-west-2",
+        "readOnly": false,
+        "requestParameters": {
+          "keyId": "00000000-0000-0000-0000-000000000000",
+          "policyName": "default"
+        }
+      }
+    }
+  ],
+  "ignore": [
+    {
+      "version": "0",
+      "source": "aws.cloudtrail",
+      "detail-type": "AWS API Call via CloudTrail",
+      "account": "111122223333",
+      "region": "eu-west-2",
+      "detail": {
+        "eventVersion": "1.08",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "accountId": "111122223333"
+        },
+        "eventSource": "cloudtrail.amazonaws.com",
+        "eventName": "StartLogging",
+        "awsRegion": "eu-west-2",
+        "readOnly": false,
+        "requestParameters": {
+          "name": "arn:aws:cloudtrail:eu-west-2:111122223333:trail/main"
+        }
+      }
+    },
+    {
+      "version": "0",
+      "source": "aws.events",
+      "detail-type": "AWS API Call via CloudTrail",
+      "account": "111122223333",
+      "region": "eu-west-2",
+      "detail": {
+        "eventVersion": "1.08",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "accountId": "111122223333"
+        },
+        "eventSource": "events.amazonaws.com",
+        "eventName": "DisableRule",
+        "awsRegion": "eu-west-2",
+        "readOnly": false,
+        "requestParameters": {
+          "name": "nightly-report"
+        }
+      }
+    },
+    {
+      "version": "0",
+      "source": "aws.events",
+      "detail-type": "AWS API Call via CloudTrail",
+      "account": "111122223333",
+      "region": "eu-west-2",
+      "detail": {
+        "eventVersion": "1.08",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "accountId": "111122223333"
+        },
+        "eventSource": "events.amazonaws.com",
+        "eventName": "PutTargets",
+        "awsRegion": "eu-west-2",
+        "readOnly": false,
+        "requestParameters": {
+          "rule": "nightly-report"
+        }
+      }
+    },
+    {
+      "version": "0",
+      "source": "aws.sns",
+      "detail-type": "AWS API Call via CloudTrail",
+      "account": "111122223333",
+      "region": "eu-west-2",
+      "detail": {
+        "eventVersion": "1.08",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "accountId": "111122223333"
+        },
+        "eventSource": "sns.amazonaws.com",
+        "eventName": "DeleteTopic",
+        "awsRegion": "eu-west-2",
+        "readOnly": false,
+        "requestParameters": {
+          "topicArn": "arn:aws:sns:eu-west-2:111122223333:orders"
+        }
+      }
+    },
+    {
+      "version": "0",
+      "source": "aws.sns",
+      "detail-type": "AWS API Call via CloudTrail",
+      "account": "111122223333",
+      "region": "eu-west-2",
+      "detail": {
+        "eventVersion": "1.08",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "accountId": "111122223333"
+        },
+        "eventSource": "sns.amazonaws.com",
+        "eventName": "Unsubscribe",
+        "awsRegion": "eu-west-2",
+        "readOnly": false,
+        "requestParameters": {
+          "subscriptionArn": "arn:aws:sns:eu-west-2:111122223333:orders:00000000-0000-0000-0000-000000000000"
+        }
+      }
+    },
+    {
+      "version": "0",
+      "source": "aws.kms",
+      "detail-type": "AWS API Call via CloudTrail",
+      "account": "111122223333",
+      "region": "eu-west-2",
+      "detail": {
+        "eventVersion": "1.08",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "accountId": "111122223333"
+        },
+        "eventSource": "kms.amazonaws.com",
+        "eventName": "CreateGrant",
+        "awsRegion": "eu-west-2",
+        "readOnly": false,
+        "requestParameters": {
+          "keyId": "00000000-0000-0000-0000-000000000000"
+        }
+      }
+    }
+  ]
+}

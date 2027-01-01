@@ -24,6 +24,8 @@ API calls) to a single email address.
   - `<topic>-root-login` — root-account console sign-in events.
   - `<topic>-root-api` — root-account API calls to any service,
     read-only ones included.
+  - `<topic>-tampering` — changes that would stop CloudTrail or these
+    alerts.
 
 Each rule has a target wired to the SNS topic.
 
@@ -68,6 +70,35 @@ this module's Region, where these rules raise the alert.
 Read-only calls count too, so browsing the console as root sends many
 emails. Calls an AWS service makes on root's behalf don't.
 
+## Changes to the trail or the alerts
+
+The tampering rule raises an alert when someone:
+
+- stops, deletes or changes a CloudTrail trail;
+- disables, deletes or rewrites one of this module's rules or targets;
+- deletes this module's topic, or changes the topic or its subscription;
+- disables a KMS key, schedules one for deletion, or changes its policy.
+  A policy change can stop the logs by shutting CloudTrail out of its key.
+
+Your own deploys raise it too, when they make one of these changes. It
+covers this Region only.
+
+### What it can't report
+
+It can't report its own shutdown. Once the rule is disabled, its target
+removed, or the topic or its key broken, no email goes out. For cover
+against that, add one of these yourself:
+
+- a policy that denies these calls to everyone but your deploy role, such
+  as an SCP;
+- a scheduled test message, so that silence means something is wrong.
+
+We haven't tested whether it sees someone click the unsubscribe link in an
+alert email. Confirming the subscription with
+`--authenticate-on-unsubscribe true` in the AWS CLI makes that link useless.
+
+A rule disabled by hand shows as a change in the next `tofu plan`.
+
 ## Adding more alert sources
 
 Downstream stacks publish their own alarms / events to this topic by
@@ -105,10 +136,12 @@ so no additional grants needed.
 | [aws_cloudwatch_event_rule.root_api](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_event_rule) | resource |
 | [aws_cloudwatch_event_rule.root_login](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_event_rule) | resource |
 | [aws_cloudwatch_event_rule.securityhub](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_event_rule) | resource |
+| [aws_cloudwatch_event_rule.tampering](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_event_rule) | resource |
 | [aws_cloudwatch_event_target.guardduty_to_sns](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_event_target) | resource |
 | [aws_cloudwatch_event_target.root_api_to_sns](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_event_target) | resource |
 | [aws_cloudwatch_event_target.root_login_to_sns](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_event_target) | resource |
 | [aws_cloudwatch_event_target.securityhub_to_sns](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_event_target) | resource |
+| [aws_cloudwatch_event_target.tampering_to_sns](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_event_target) | resource |
 | [aws_kms_alias.sns](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/kms_alias) | resource |
 | [aws_kms_key.sns](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/kms_key) | resource |
 | [aws_sns_topic.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/sns_topic) | resource |
@@ -125,6 +158,7 @@ so no additional grants needed.
 | <a name="input_enable_root_api_rule"></a> [enable\_root\_api\_rule](#input\_enable\_root\_api\_rule) | Whether to create an EventBridge rule alerting on any API call made by the root user, read-only calls included. It sees calls recorded in its own Region. IAM and other global services record theirs in us-east-1, which `modules/root-forwarder` covers. | `bool` | `true` | no |
 | <a name="input_enable_root_login_rule"></a> [enable\_root\_login\_rule](#input\_enable\_root\_login\_rule) | Whether to create an EventBridge rule alerting on root-account console sign-in events. AWS records root sign-ins only in us-east-1, us-east-2 or us-west-2, so outside those Regions also deploy `modules/root-forwarder` in each of the three. | `bool` | `true` | no |
 | <a name="input_enable_securityhub_finding_rule"></a> [enable\_securityhub\_finding\_rule](#input\_enable\_securityhub\_finding\_rule) | Whether to create an EventBridge rule forwarding Security Hub findings of severity HIGH or CRITICAL to the alerts topic. Excludes GuardDuty-sourced findings (deduped — they fire via the GuardDuty rule). | `bool` | `true` | no |
+| <a name="input_enable_tampering_rule"></a> [enable\_tampering\_rule](#input\_enable\_tampering\_rule) | Whether to create an EventBridge rule alerting when someone stops, changes or deletes a CloudTrail trail, changes or deletes this module's rules, topic or subscription, or disables any KMS key in the Region, schedules its deletion or changes its policy. It also fires when tofu makes those changes. | `bool` | `true` | no |
 | <a name="input_kms_alias"></a> [kms\_alias](#input\_kms\_alias) | Alias for the SNS-encryption CMK, without the `alias/` prefix. | `string` | `"sns-alerts"` | no |
 | <a name="input_kms_deletion_window_in_days"></a> [kms\_deletion\_window\_in\_days](#input\_kms\_deletion\_window\_in\_days) | Days the SNS CMK lingers in PendingDeletion if scheduled for deletion. AWS-allowed range is 7-30. | `number` | `30` | no |
 | <a name="input_kms_enable_key_rotation"></a> [kms\_enable\_key\_rotation](#input\_kms\_enable\_key\_rotation) | Whether AWS automatically rotates the SNS CMK's key material annually. | `bool` | `true` | no |

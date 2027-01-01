@@ -129,6 +129,9 @@ data "aws_iam_policy_document" "topic" {
 
 # ---------- EventBridge rules -----------------------------------------
 
+# Every rule sets `state`: when it is unset, the provider hides a rule that
+# was disabled by hand from the plan.
+
 # GuardDuty findings of severity HIGH (>= 7.0) or CRITICAL (>= 9.0).
 # AWS only emits one HIGH/CRITICAL band — they're both numeric ≥ 7 in
 # the GuardDuty schema.
@@ -138,6 +141,7 @@ resource "aws_cloudwatch_event_rule" "guardduty" {
   name        = "${var.topic_name}-guardduty-high"
   description = "GuardDuty findings of severity HIGH or CRITICAL."
   tags        = local.tags
+  state       = "ENABLED"
 
   event_pattern = jsonencode({
     source        = ["aws.guardduty"]
@@ -165,6 +169,7 @@ resource "aws_cloudwatch_event_rule" "securityhub" {
   name        = "${var.topic_name}-securityhub-high"
   description = "Security Hub findings of severity HIGH or CRITICAL (excluding GuardDuty-sourced)."
   tags        = local.tags
+  state       = "ENABLED"
 
   event_pattern = jsonencode({
     source        = ["aws.securityhub"]
@@ -198,6 +203,7 @@ resource "aws_cloudwatch_event_rule" "root_login" {
   name        = "${var.topic_name}-root-login"
   description = "Root-account console sign-in."
   tags        = local.tags
+  state       = "ENABLED"
 
   event_pattern = jsonencode({
     source        = ["aws.signin"]
@@ -246,6 +252,61 @@ resource "aws_cloudwatch_event_target" "root_api_to_sns" {
   count = var.enable_root_api_rule ? 1 : 0
 
   rule      = aws_cloudwatch_event_rule.root_api[0].name
+  target_id = "sns"
+  arn       = aws_sns_topic.this.arn
+}
+
+# Changes that would stop the trail or these alerts. A disabled rule can't
+# report itself; see "What it can't report" in the README.
+resource "aws_cloudwatch_event_rule" "tampering" {
+  count = var.enable_tampering_rule ? 1 : 0
+
+  name        = "${var.topic_name}-tampering"
+  description = "CloudTrail logging or this module's alerting was changed or stopped."
+  tags        = local.tags
+  state       = "ENABLED"
+
+  event_pattern = jsonencode({
+    "detail-type" = ["AWS API Call via CloudTrail"]
+    detail = {
+      "$or" = [
+        {
+          eventSource = ["cloudtrail.amazonaws.com"]
+          eventName   = ["StopLogging", "DeleteTrail", "UpdateTrail", "PutEventSelectors"]
+        },
+        {
+          eventSource       = ["events.amazonaws.com"]
+          eventName         = ["DisableRule", "DeleteRule", "PutRule"]
+          requestParameters = { name = [{ prefix = "${var.topic_name}-" }] }
+        },
+        {
+          eventSource       = ["events.amazonaws.com"]
+          eventName         = ["RemoveTargets", "PutTargets"]
+          requestParameters = { rule = [{ prefix = "${var.topic_name}-" }] }
+        },
+        {
+          eventSource       = ["sns.amazonaws.com"]
+          eventName         = ["DeleteTopic", "SetTopicAttributes"]
+          requestParameters = { topicArn = [aws_sns_topic.this.arn] }
+        },
+        {
+          eventSource       = ["sns.amazonaws.com"]
+          eventName         = ["Unsubscribe", "SetSubscriptionAttributes"]
+          requestParameters = { subscriptionArn = [{ prefix = "${aws_sns_topic.this.arn}:" }] }
+        },
+        {
+          eventSource = ["kms.amazonaws.com"]
+          eventName   = ["ScheduleKeyDeletion", "DisableKey", "PutKeyPolicy"]
+        },
+      ]
+    }
+  })
+}
+
+resource "aws_cloudwatch_event_target" "tampering_to_sns" {
+  count = var.enable_tampering_rule ? 1 : 0
+
+  rule      = aws_cloudwatch_event_rule.tampering[0].name
   target_id = "sns"
   arn       = aws_sns_topic.this.arn
 }
