@@ -44,12 +44,21 @@ run "cloudwatch_alarms_can_publish" {
     error_message = "The topic is encrypted, so CloudWatch needs its key too."
   }
 
+  # AWS doesn't support source conditions on a key for EventBridge.
+  assert {
+    condition = [
+      for s in data.aws_iam_policy_document.sns_kms.statement : length(s.condition)
+      if contains(flatten([for p in s.principals : tolist(p.identifiers)]), "events.amazonaws.com")
+    ] == [0]
+    error_message = "EventBridge must be able to use the key without a condition."
+  }
+
   assert {
     condition = alltrue([
       for s in concat(data.aws_iam_policy_document.topic.statement, data.aws_iam_policy_document.sns_kms.statement) :
       anytrue([for c in s.condition : c.test == "StringEquals" && c.variable == "aws:SourceAccount" && tolist(c.values) == tolist(["111122223333"])])
-      if anytrue([for p in s.principals : p.type == "Service"])
+      if anytrue([for p in s.principals : p.type == "Service"]) && !(contains(s.actions, "kms:Decrypt") && contains(flatten([for p in s.principals : tolist(p.identifiers)]), "events.amazonaws.com"))
     ])
-    error_message = "Every AWS service must be limited to this account."
+    error_message = "Every AWS service must be limited to this account, except EventBridge on the key."
   }
 }

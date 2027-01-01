@@ -39,6 +39,7 @@ data "aws_iam_policy_document" "sns_kms" {
   }
 
   # EventBridge needs to encrypt messages it puts onto the topic.
+  # No aws:SourceAccount condition: AWS does not support one here for EventBridge.
   statement {
     sid    = "AllowEventBridgePublishViaTopic"
     effect = "Allow"
@@ -51,11 +52,6 @@ data "aws_iam_policy_document" "sns_kms" {
       "kms:Decrypt",
     ]
     resources = ["*"]
-    condition {
-      test     = "StringEquals"
-      variable = "aws:SourceAccount"
-      values   = [var.account_id]
-    }
   }
 
   # CloudWatch publishes alarms as itself, so it needs the key as well as the topic.
